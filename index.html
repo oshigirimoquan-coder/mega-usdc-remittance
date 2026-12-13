@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>兆豐銀行以 USDC 清算台印移工匯款：成本與試辦門檻</title>
+<style>
+:root {
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --ink: #1d2430;
+  --muted: #5a6371;
+  --line: #dcd8cc;
+  --line-strong: #b9b3a3;
+  --usdc: #1f5f5b;
+  --usdc-soft: #d7e8e5;
+  --swift: #8b5a1c;
+  --swift-soft: #f0e2cc;
+  --good: #1f6b3a;
+  --bad: #9a2f22;
+  --focus: #2457c5;
+  --bar-track: #ece8de;
+  --radius: 10px;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); line-height: 1.3; margin: 0 0 12px; font-weight: 700; }
+.lede { color: var(--muted); font-size: 1.05rem; margin: 0 0 18px; max-width: 46em; }
+.meta { font-size: .9rem; color: var(--muted); margin: 0; }
+section { padding: 40px 0; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.35rem; margin: 0 0 8px; line-height: 1.4; }
+h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+p { margin: 0 0 12px; }
+.note { font-size: .9rem; color: var(--muted); }
+.unit { font-size: .85rem; color: var(--muted); font-weight: 400; }
+
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.card .big { font-size: 2rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.card .big.good { color: var(--good); }
+.card .big.bad { color: var(--bad); }
+.card p { margin: 8px 0 0; font-size: .95rem; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 18px 0 8px; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.group-name { font-size: .9rem; color: var(--muted); min-width: 4.5em; }
+.chip {
+  font: inherit; font-size: .92rem;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.chip:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.compare { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-top: 12px; }
+.bar-row { display: grid; grid-template-columns: 6.5em 1fr 6.5em; align-items: center; gap: 12px; margin: 10px 0; }
+.bar-label { font-size: .95rem; }
+.bar-track { background: var(--bar-track); border-radius: 6px; height: 22px; overflow: hidden; }
+.bar { height: 100%; border-radius: 6px; width: 0; transition: width .35s ease; }
+.bar.usdc { background: var(--usdc); }
+.bar.swift { background: var(--swift); }
+.bar-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.verdict { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 1.05rem; }
+.verdict strong { font-variant-numeric: tabular-nums; }
+
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: .95rem; }
+caption { text-align: left; font-size: .9rem; color: var(--muted); padding: 0 0 6px; caption-side: top; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 600; background: var(--bg); }
+tbody tr:last-child td { border-bottom: 0; }
+tr.total td, tr.total th { font-weight: 700; border-top: 2px solid var(--line-strong); }
+td.min { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+.mini { display: inline-block; vertical-align: middle; height: 10px; border-radius: 3px; background: var(--usdc-soft); margin-left: 8px; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+ul.plain { margin: 0; padding-left: 1.2em; }
+ul.plain li { margin-bottom: 6px; }
+code { font-family: var(--mono); font-size: .9em; background: var(--bar-track); padding: 1px 6px; border-radius: 4px; }
+footer { padding: 28px 0 56px; font-size: .88rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar, .chip { transition: none; }
+}
+@media (max-width: 560px) {
+  .bar-row { grid-template-columns: 5em 1fr 5.5em; gap: 8px; }
+  .group-name { min-width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>兆豐銀行以 USDC 清算台印移工匯款：成本與試辦門檻</h1>
+    <p class="lede">用 2026 年 5 月至 11 月的半小時市場資料，比較 USDC 經公開交易所清算與 SWIFT 電匯，每清算新台幣一萬元的成本差距，並估算兆豐試辦所需的業務量。</p>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>三個主要結論</h2>
+    <div class="findings" id="findings"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>換一種 SWIFT 對照，結論會變嗎？</h2>
+    <p>USDC 是否比較省，取決於拿哪一種 SWIFT 來比。選一個情境，看兩條路徑每萬元的成本。</p>
+    <div class="controls" id="controls"></div>
+    <div class="compare" aria-live="polite">
+      <div class="bar-row"><span class="bar-label">USDC</span><div class="bar-track"><div class="bar usdc" id="bar-usdc"></div></div><span class="bar-val" id="val-usdc"></span></div>
+      <div class="bar-row"><span class="bar-label">SWIFT</span><div class="bar-track"><div class="bar swift" id="bar-swift"></div></div><span class="bar-val" id="val-swift"></span></div>
+      <p class="verdict" id="verdict"></p>
+    </div>
+    <p class="note" id="scenario-note"></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>一筆一萬元的 USDC 匯款，錢花在哪裡</h2>
+    <p>2026/11/30 13:03 的雙端訂單簿第一檔報價，採當時已公布的 11/27 央行基準。提幣費是最大的變數：交易所改收 2.0 USDC 時，成本增加約 56 元。</p>
+    <div class="table-wrap"><table id="case-table"><caption>單位：新台幣元／每萬元本金</caption></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>什麼時候清算比較貴</h2>
+    <div>
+      <div>
+        <h3>依時段</h3>
+        <p id="session-text"></p>
+        <div class="table-wrap"><table id="session-table"><caption>單位：新台幣元／每萬元本金</caption></table></div>
+      </div>
+      <div>
+        <h3>依匯率波動</h3>
+        <p id="vol-text"></p>
+        <div class="table-wrap"><table id="terc-table"><caption>依報價前 5 日 JISDOR 年化波動率分三組</caption></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>合批人數越多越省嗎</h2>
+    <p>在公開交易所一次買賣較大金額，會吃到較差的掛單價格。11/30 五輪訂單簿快照中，每一輪都是 20 人合批最便宜，人數再增加，滑價就超過固定費用分攤省下的錢。</p>
+    <div class="table-wrap"><table id="depth-table"><caption>每人 1 萬元，含實際吃單滑價；單位：新台幣元／每萬元本金；底線為該輪最低</caption></table></div>
+    <p class="note">僅 11/30 單日五輪快照，結果需更多日期驗證。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>兆豐要做到多少量才回本</h2>
+    <p id="be-text"></p>
+    <div class="table-wrap"><table id="be-table"><caption>只計託管平台年費一項，未含系統整合、法遵人力與 KYT 授權費</caption></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>資料與方法</h2>
+      <ul class="plain" id="data-list"></ul>
+    </div>
+    <div>
+      <h2>研究限制</h2>
+      <ul class="plain">
+        <li>SWIFT 端成本是公開代理值加情境假設，兆豐未提供內部成本；對照批量 SWIFT 時，結論方向相反。</li>
+        <li>USDC 成本採半小時收盤價，未含大額滑價；訂單簿深度只有 11/30 單日樣本。</li>
+        <li>週末與假日沿用前一營業日央行基準，週末差距有一部分是基準未更新造成。</li>
+        <li>台灣目前沒有合法的穩定幣移工匯款產品，USDC 路徑屬持牌業者提供的假設情境。</li>
+        <li>移工匯款 APP 只有單一日期報價，沒有時間序列。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>前瞻金融研究競賽，研究主題三（兆豐銀行）。所有數字由可重現資料包的程式產生，網頁不另行計算；執行 <code>python run.py</code> 可從凍結資料重建全部結果。</p>
+    <p id="foot-meta"></p>
+  </div>
+</footer>
+
+<script>
+const DATA = {"release": "v0.2", "input": "A-20261206-FULL", "period": "2026/05/04–11/30", "h1": {"d": 34.01, "lo": 24.7, "hi": 41.71, "days": 137, "cells": 1507, "usdc": 134.08, "both": {"d": 33.99, "cells": 1363}, "tstar": 19.9}, "scenarios": [{"id": "counter25", "group": "逐筆臨櫃", "label": "逐筆臨櫃，人工 25 分鐘", "usdc": 134.08, "swift": 168.1, "diff": 34.01}, {"id": "counter12.5", "group": "逐筆臨櫃", "label": "逐筆臨櫃，人工 12.5 分鐘", "usdc": 134.08, "swift": 84.6, "diff": -49.49}, {"id": "counter5", "group": "逐筆臨櫃", "label": "逐筆臨櫃，人工 5 分鐘", "usdc": 134.08, "swift": 34.5, "diff": -99.59}, {"id": "batch20", "group": "批量", "label": "批量 20 人合批", "usdc": 108.0, "swift": 9.45, "diff": -98.55}, {"id": "batch25", "group": "批量", "label": "批量 25 人合批", "usdc": 107.72, "swift": 7.78, "diff": -99.95}, {"id": "batch30", "group": "批量", "label": "批量 30 人合批", "usdc": 107.54, "swift": 6.66, "diff": -100.88}], "case": [{"item": "USDC 市場成本合計", "w03": 85.06341413855262, "w20": 141.03864015866384}, {"item": "純價格差", "w03": -4.793890930048292, "w20": -4.793890930048292}, {"item": "台灣買入交易費", "w03": 20.0095877818601, "w20": 20.0095877818601}, {"item": "台灣提幣費", "w03": 9.919753142857145, "w20": 66.13168761904763}, {"item": "印尼賣出全包費", "w03": 42.00415462007245, "w20": 41.76744616399321}, {"item": "印尼法幣出金費", "w03": 17.923809523809524, "w20": 17.923809523809524}], "session": [{"name": "共同營業時間內", "cells": 1507, "days": 137, "cost": 134.08, "spread": 45.03, "fee": 89.05, "b20": 108.0}, {"name": "平日非營業時段", "cells": 5710, "days": 152, "cost": 135.0, "spread": 45.96, "fee": 89.04, "b20": 108.93}, {"name": "週末", "cells": 2880, "days": 60, "cost": 159.54, "spread": 70.67, "fee": 88.87, "b20": 133.48}], "weekend": {"係數": 25.78, "標準誤": 5.93, "CI下限": 14.16, "CI上限": 37.4, "p值": 0.0, "N": 10097}, "weekdayOff": {"係數": 1.01, "標準誤": 2.22, "CI下限": -3.35, "CI上限": 5.36, "p值": 0.6501, "N": 10097}, "weekendFE": {"係數": 25.96, "標準誤": 4.88, "CI下限": 16.39, "CI上限": 35.53, "p值": 0.0, "N": 10097}, "terc": [{"name": "低波動", "cells": 3456, "vol": 2.91, "cost": 150.13, "sd": 44.13, "spread": 61.25}, {"name": "中波動", "cells": 3281, "vol": 4.42, "cost": 142.79, "sd": 44.94, "spread": 53.69}, {"name": "高波動", "cells": 3360, "vol": 6.68, "cost": 132.44, "sd": 47.03, "spread": 43.44}], "vol": {"係數": -4.36, "標準誤": 1.08, "CI下限": -6.49, "CI上限": -2.24, "p值": 0.0001, "N": 10097}, "volFE": {"係數": -3.09, "標準誤": 1.09, "CI下限": -5.22, "CI上限": -0.96, "p值": 0.0045, "N": 10097}, "volSame": {"係數": -2.85, "標準誤": 1.53, "CI下限": -5.86, "CI上限": 0.16, "p值": 0.0633, "N": 6442}, "depth": [{"round": "R1", "time": "11/30 00:11", "n20": 141.95925220788487, "n25": 163.0653955190268, "n30": 184.77779822677644}, {"round": "R2", "time": "11/30 00:32", "n20": 105.3599605132389, "n25": 119.64277949738432, "n30": 143.33658860052626}, {"round": "R3", "time": "11/30 13:03", "n20": 64.35681794854754, "n25": 86.52190426033107, "n30": 108.71335338150578}, {"round": "R4", "time": "11/30 14:18", "n20": 121.99112483644858, "n25": 145.6846956399642, "n30": 161.60729639784938}, {"round": "R5", "time": "11/30 14:27", "n20": 125.5096517783706, "n25": 148.4992682357272, "n30": 163.9527735609833}], "be": {"fee": 1185660.0, "d": 34.01, "n": 34858, "n50": 23714, "n80": 14821}};
+const fmt = (x, d = 2) => Number(x).toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), d);
+const int = x => Number(x).toLocaleString("zh-TW");
+const el = id => document.getElementById(id);
+function table(id, head, rows, extra) {
+  const t = el(id);
+  const thead = "<thead><tr>" + head.map(h => `<th scope="col">${h}</th>`).join("") + "</tr></thead>";
+  const body = "<tbody>" + rows.map(r => `<tr${extra && extra(r) ? ` class="${extra(r)}"` : ""}>` + r.cells.map((c, i) => i === 0 ? `<th scope="row">${c}</th>` : `<td${r.cls && r.cls[i] ? ` class="${r.cls[i]}"` : ""}>${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  t.insertAdjacentHTML("beforeend", thead + body);
+}
+
+el("meta").textContent = `資料版本 ${DATA.input}，發布 ${DATA.release}；樣本期間 ${DATA.period}；單位一律為新台幣元／每萬元本金。`;
+el("foot-meta").textContent = `資料版本 ${DATA.input}，發布 ${DATA.release}。`;
+
+const h1 = DATA.h1;
+const bs = DATA.scenarios.filter(s => s.group === "批量");
+const minBatch = Math.max(...bs.map(s => s.diff)), maxBatch = Math.min(...bs.map(s => s.diff));
+el("findings").innerHTML = `
+  <div class="card"><div class="big good">${signed(h1.d)} <span class="unit">元／萬元</span></div>
+    <p>對逐筆臨櫃 SWIFT，USDC 每萬元平均省 ${fmt(h1.d)} 元（95% 信賴區間 ${fmt(h1.lo)} 至 ${fmt(h1.hi)}，${h1.days} 個共同營業日、${int(h1.cells)} 格）。人工時間低於約 ${fmt(h1.tstar, 1)} 分鐘就翻轉。</p></div>
+  <div class="card"><div class="big bad">${signed(minBatch)} 至 ${signed(maxBatch)} <span class="unit">元／萬元</span></div>
+    <p>對批量 SWIFT（20 至 30 人合批），公開交易所吃單反而較貴。兆豐若試辦批發清算，必須取得機構批發報價。</p></div>
+  <div class="card"><div class="big bad">${signed(DATA.weekend["係數"])} <span class="unit">元／萬元</span></div>
+    <p>週末清算比共同營業時間貴（95% 信賴區間 ${fmt(DATA.weekend["CI下限"])} 至 ${fmt(DATA.weekend["CI上限"])}）；平日夜間則沒有顯著差異。</p></div>`;
+
+const controls = el("controls");
+["逐筆臨櫃", "批量"].forEach(g => {
+  const div = document.createElement("div");
+  div.className = "group";
+  div.setAttribute("role", "group");
+  div.setAttribute("aria-label", g === "批量" ? "批量 SWIFT 情境" : "逐筆臨櫃 SWIFT 情境");
+  div.innerHTML = `<span class="group-name">${g === "批量" ? "批量 SWIFT" : "逐筆臨櫃"}</span>`;
+  DATA.scenarios.filter(s => s.group === g).forEach(s => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.id = s.id;
+    b.textContent = g === "批量" ? s.label.replace("批量 ", "").replace("合批", "") : s.label.replace("逐筆臨櫃，人工 ", "");
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => show(s.id));
+    div.appendChild(b);
+  });
+  controls.appendChild(div);
+});
+const maxCost = Math.max(...DATA.scenarios.flatMap(s => [s.usdc, s.swift]));
+function show(id) {
+  const s = DATA.scenarios.find(x => x.id === id);
+  document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  el("bar-usdc").style.width = (s.usdc / maxCost * 100) + "%";
+  el("bar-swift").style.width = (s.swift / maxCost * 100) + "%";
+  el("val-usdc").textContent = fmt(s.usdc);
+  el("val-swift").textContent = fmt(s.swift);
+  el("verdict").innerHTML = s.diff >= 0
+    ? `這個情境下，USDC 每萬元便宜 <strong>${fmt(s.diff)}</strong> 元。`
+    : `這個情境下，SWIFT 每萬元便宜 <strong>${fmt(-s.diff)}</strong> 元。`;
+  el("scenario-note").textContent = s.group === "批量"
+    ? `批量情境的 USDC 成本為共同營業時間內 ${s.label.replace("批量 ", "").replace("合批", "")}分攤固定費用後的平均，採半小時收盤價，未含大額滑價。`
+    : `逐筆臨櫃 SWIFT 成本 ＝ 人工分鐘 × 每分鐘工資 6.68 元 ＋ 資金占用 1.10 元；USDC 為共同營業時間內全期平均。打平點約 ${fmt(h1.tstar, 1)} 分鐘。`;
+}
+show(DATA.scenarios[0].id);
+
+const caseRows = DATA.case.filter(r => r.item !== "USDC 市場成本合計").map(r => ({ cells: [r.item, fmt(r.w03), fmt(r.w20)] }));
+const total = DATA.case.find(r => r.item === "USDC 市場成本合計");
+caseRows.push({ cells: ["USDC 市場成本合計", fmt(total.w03), fmt(total.w20)], total: true });
+caseRows.push({ cells: ["逐筆臨櫃 SWIFT（25 分鐘）", fmt(DATA.scenarios[0].swift), fmt(DATA.scenarios[0].swift)] });
+caseRows.push({ cells: ["成本差（SWIFT 減 USDC）", signed(DATA.scenarios[0].swift - total.w03), signed(DATA.scenarios[0].swift - total.w20)] });
+table("case-table", ["項目", "提幣費 0.3 USDC", "提幣費 2.0 USDC"], caseRows, r => r.total ? "total" : "");
+
+const sx = DATA.session;
+el("session-text").textContent = `週末平均每萬元 ${fmt(sx[2].cost)} 元，比共同營業時間內的 ${fmt(sx[0].cost)} 元高；控制波動後，週末多 ${fmt(DATA.weekend["係數"])} 元，加入月份固定效果後仍是 ${fmt(DATA.weekendFE["係數"])} 元。平日非營業時段只多 ${fmt(DATA.weekdayOff["係數"])} 元，不顯著（p = ${fmt(DATA.weekdayOff["p值"])}）。`;
+table("session-table", ["時段", "格數", "單筆成本", "純價格差", "手續費", "20 人合批"],
+  sx.map(r => ({ cells: [r.name, int(r.cells), fmt(r.cost), fmt(r.spread), fmt(r.fee), fmt(r.b20)] })));
+
+const vs = DATA.volSame;
+el("vol-text").textContent = `沒有證據顯示波動推高平均成本。高波動組平均反而較低，但這有一部分來自央行基準晚一天更新；改用當日基準重測（排除週末與國定假日，N = ${int(vs.N)}），係數為 ${signed(vs["係數"])}，95% 信賴區間 ${signed(vs["CI下限"])} 至 ${signed(vs["CI上限"])}，p = ${fmt(vs["p值"], 3)}，未達 5% 顯著。高波動時單筆成本的離散度較大。`;
+table("terc-table", ["波動組", "格數", "平均波動率", "平均成本", "標準差"],
+  DATA.terc.map(r => ({ cells: [r.name, int(r.cells), fmt(r.vol) + "%", fmt(r.cost), fmt(r.sd)] })));
+
+table("depth-table", ["輪次（台北時間）", "20 人", "25 人", "30 人"], DATA.depth.map(r => {
+  const vals = [r.n20, r.n25, r.n30]; const m = Math.min(...vals);
+  return { cells: [`${r.round}（${r.time}）`, ...vals.map(v => fmt(v))], cls: [null, ...vals.map(v => v === m ? "min" : "")] };
+}));
+
+const be = DATA.be;
+el("be-text").textContent = `託管平台 Fireblocks 公開起價一年 ${int(Math.round(be.fee))} 元。依全期平均每萬元省 ${fmt(be.d)} 元計算，一年要清算 ${int(be.n)} 筆（每筆 1 萬元）才能打平這一項費用。若取得機構批發報價，讓每萬元貢獻提高，門檻就大幅下降。`;
+table("be-table", ["每萬元增量貢獻", "一年需要筆數", "依據"], [
+  { cells: [fmt(be.d) + " 元", int(be.n), "全期平均（公開交易所吃單，對逐筆臨櫃 SWIFT）"] },
+  { cells: ["50 元", int(be.n50), "管理目標（需以實際報價驗證）"] },
+  { cells: ["80 元", int(be.n80), "管理目標（需以實際報價驗證）"] },
+]);
+
+el("data-list").innerHTML = [
+  `半小時配對行情：BitoPro USDC/TWD 與 INDODAX USDC/IDR，${DATA.period}，有效 ${int(DATA.weekend.N)} 格。`,
+  "基準匯率：台灣央行新台幣收盤（16:00 可用）、印尼央行 JISDOR，只使用報價當時已公布的值。",
+  "SWIFT 成本：兆豐公開費率、臨櫃人工 25 分鐘與資金占用 2 天的公開代理及情境假設。",
+  "信賴區間：以日均成本差做移動區塊重抽（區塊 5 日，5,000 次），結論在區塊 3 至 10 日下不變。",
+  "迴歸：以台北日期群聚調整標準誤；穩健性含月份固定效果與當日基準重測。",
+].map(t => `<li>${t}</li>`).join("");
+</script>
+</body>
+</html>
